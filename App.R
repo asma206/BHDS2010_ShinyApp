@@ -392,8 +392,17 @@ ui <- page_sidebar(
   
   navset_card_underline(
     title = "Visualization",
-    nav_panel("Panel One", 
-              list(card(), card())),
+    nav_panel(
+      "Panel One",
+      card(
+        card_header("Heart Disease Distribution"),
+        plotOutput("disease_distribution")
+      ),
+      card(
+        card_header("Patient Summary Statistics"),
+        tableOutput("patient_summary")
+      )
+    ),
     nav_panel("Panel Two", plotOutput("bill_depth")),
     nav_panel("Pannel Three", plotOutput("body_mass"))
   )
@@ -407,10 +416,81 @@ ui <- page_sidebar(
 
 server <- function(input, output, session) {
   
-  
-  
-  
-}
-
-
+  # Filter data based on the selected age range
+  filtered_data <- reactive({
+    
+    heart %>%
+      filter(
+        age >= input$age[1],
+        age <= input$age[2]
+      )
+  })
+    # Interactive scatter plot
+    output$bill_depth <- renderPlot({
+      
+      ggplot(
+        filtered_data(),
+        aes(x = !!input$var_x, y = !!input$var_y) )+
+        geom_point(color = "steelblue", alpha = 0.6) +
+        labs(
+          title = paste(
+            as.character(input$var_y),
+            "vs.",
+            as.character(input$var_x)
+          ),
+          x = as.character(input$var_x),
+          y = as.character(input$var_y)
+        ) +
+        theme_minimal()
+      
+    })
+    # Cholesterol distribution by heart disease status
+    output$body_mass <- renderPlot({
+      
+      ggplot(
+        filtered_data(),
+        aes(x = heart_disease_severity, y = cholesterol)
+      ) +
+        geom_boxplot(fill = "lightblue", na.rm = TRUE) +
+        labs(
+          title = "Cholesterol by Heart Disease Severity",
+          x = "Heart Disease Severity",
+          y = "Cholesterol (mg/dL)"
+        ) +
+        theme_minimal()
+      
+    })
+    # Heart Disease Distribution
+    output$disease_distribution <- renderPlot({
+      
+      ggplot(
+        filtered_data(),
+        aes(x = heart_disease_binary, fill = heart_disease_binary)
+      ) +
+        geom_bar() +
+        labs(
+          title = "Heart Disease Distribution",
+          x = "Heart Disease Status",
+          y = "Number of Patients"
+        ) +
+        theme_minimal() +
+        theme(legend.position = "none")
+      
+    })
+    # Interactive Patient Summary Statistics
+    output$patient_summary <- renderTable({
+      
+      filtered_data() %>%
+        group_by(heart_disease_binary) %>%
+        summarise(
+          Count = n(),
+          Mean_Age = round(mean(age, na.rm = TRUE), 2),
+          Mean_Cholesterol = round(mean(cholesterol, na.rm = TRUE), 2),
+          Mean_BP = round(mean(resting_bp, na.rm = TRUE), 2),
+          Mean_Heart_Rate = round(mean(max_heart_rate, na.rm = TRUE), 2),
+          .groups = "drop"
+        )
+      
+    })
+} 
 shinyApp(ui, server)
