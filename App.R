@@ -59,22 +59,48 @@ heart <- heart %>%
 
 # this chcuk code identify the proportion of people with varying heart issues
 # with varying severity.. 0 means to issues 1: lowest severity to 4: highest
-
 heart %>%
-  count(sex, heart_disease_severity, sort = TRUE) %>%
-  mutate(heart_prop = n / sum(n)) %>%
-  ggplot(aes(heart_disease_severity, heart_prop, fill = sex)) +
-  geom_col(position = "dodge") +
-  labs(
-    x = "Heart Issue Severity",
-    y = "Prop of People with Varying Heart Issue By Sex"
+  count(sex, heart_disease_severity) %>%
+  # Ensure Severity 4 shows 0% for Female instead of dropping the group
+  complete(sex, heart_disease_severity, fill = list(n = 0)) %>%
+  # Calculate proportion WITHIN each sex rather than across the whole dataset
+  mutate(heart_prop = n / sum(n), .by = sex) %>%
+  ggplot(aes(x = heart_disease_severity, y = heart_prop, fill = sex)) +
+  geom_col(
+    position = position_dodge(width = 0.8, preserve = "single"),
+    width = 0.72
   ) +
-  scale_fill_viridis_d(option = "E") +
-  theme_minimal() +
+  # Add clean percentage labels above each bar
+  geom_text(
+    aes(label = scales::percent(heart_prop, accuracy = 0.1)),
+    position = position_dodge(width = 0.8),
+    vjust = -0.4,
+    size = 3.2,
+    fontface = "bold",
+    color = "gray25"
+  ) +
+  # Format y-axis as percentages and add headroom for labels
+  scale_y_continuous(
+    labels = scales::percent_format(),
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  # High-contrast, colorblind-safe colors (matching your later boxplots)
+  scale_fill_manual(values = c("Female" = "#D95F02", "Male" = "#1B9E77")) +
+  labs(
+    title = "Heart Disease Severity Distribution by Sex",
+    subtitle = "Percentage of patients within each sex category (n = 297)",
+    x = "Heart Disease Severity",
+    y = "Percentage Within Sex",
+    fill = "Sex"
+  ) +
+  theme_minimal(base_size = 12) +
   theme(
+    plot.title = element_text(face = "bold"),
+    plot.subtitle = element_text(color = "gray40", size = 10),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
     legend.position = "top"
   )
-
 
 # this code chunk identify the people (by sex) with varying heart severity 
 # Calculate the mean blood cholesterol level
