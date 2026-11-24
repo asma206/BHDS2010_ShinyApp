@@ -678,15 +678,20 @@ server <- function(input, output, session) {
     ggplotly(p) %>%
       layout(
         # Add top margin so title and horizontal legend never collide
-        margin = list(t = 85),
+        margin = list(t = 85, b = 70, l = 80, r = 200),
         title = list(y = 0.96, x = 0.01),
         legend = list(
-          orientation = "h",
-          x = 0,
-          y = 1.08,
-          title = list(text = ifelse(length(cats) >= 1, paste0("<b>", clean_label(cats[1]), ":</b> "), ""))
-        )
-      )
+          font = list(size = 12),
+          orientation = "v",
+          x = 1.02,
+          y = 1,
+          xanchor = "left",
+          yanchor = "top",
+          title = list(
+            text = ifelse(length(cats) >= 1,
+                          clean_label(cats[1]), ""),
+            font = list(size = 13)
+      )))
   })
 }
 
