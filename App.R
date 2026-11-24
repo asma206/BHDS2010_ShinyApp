@@ -376,6 +376,12 @@ ui <- page_sidebar(
             card_header("Filtered Patient Dataset"),
             DTOutput("my_table"),
             card_footer("Source: UCI Cleveland Heart Disease Dataset (n = 297 complete cases)")
+          ),
+          card(
+            full_screen = TRUE,
+            card_header("Descriptive Statistics"),
+            tableOutput("descriptive_stats"),
+            card_footer("Statistics update based on the selected age range.")
           )
         )
       )
@@ -505,6 +511,37 @@ server <- function(input, output, session) {
       rownames = FALSE
     )
   })
+  # Descriptive Statistics
+  output$descriptive_stats <- renderTable({
+    
+    df <- filtered_heart()
+    req(nrow(df) > 0)
+    
+    variables <- c(
+      "age",
+      "cholesterol",
+      "resting_bp",
+      "max_heart_rate",
+      "st_depression"
+    )
+    
+    data.frame(
+      Variable = c(
+        "Age",
+        "Cholesterol",
+        "Resting Blood Pressure",
+        "Maximum Heart Rate",
+        "ST Depression"
+      ),
+      N = sapply(df[variables], function(x) sum(!is.na(x))),
+      Mean = sapply(df[variables], mean, na.rm = TRUE),
+      SD = sapply(df[variables], sd, na.rm = TRUE),
+      Median = sapply(df[variables], median, na.rm = TRUE),
+      IQR = sapply(df[variables], IQR, na.rm = TRUE)
+    )
+    
+  }, digits = 2, rownames = FALSE)
+  
   
   # 4. TAB 1: Overview Plotly Chart
   output$overview_plot <- renderPlotly({
