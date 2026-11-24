@@ -453,8 +453,18 @@ ui <- page_sidebar(
         ),
         card(
           full_screen = TRUE,
+          height = "600px",
+          fill = FALSE,
           card_header("Interactive Clinical Variable Explorer"),
           plotlyOutput("explore_plot", height = "520px")
+        ),
+        card(
+          full_screen = TRUE,
+          height = "280px",
+          fill = FALSE,
+          card_header("Pearson Correlation Analysis"),
+          tableOutput("correlation_results"),
+          textOutput("correlation_interpretation")
         )
       )
     )
@@ -687,6 +697,76 @@ server <- function(input, output, session) {
           title = list(text = ifelse(length(cats) >= 1, paste0("<b>", clean_label(cats[1]), ":</b> "), ""))
         )
       )
+  })
+  # Interactive Pearson Correlation Analysis
+  correlation_test <- reactive({
+    
+    df <- filtered_heart()
+    req(input$var_x, input$var_y)
+    
+    x <- df[[input$var_x]]
+    y <- df[[input$var_y]]
+    
+    validate(
+      need(is.numeric(x) && is.numeric(y),
+           "Please select two numeric variables."),
+      need(input$var_x != input$var_y,
+           "Please select two different variables.")
+    )
+    
+    valid <- is.finite(x) & is.finite(y)
+    x <- x[valid]
+    y <- y[valid]
+    
+    validate(
+      need(length(x) >= 4,
+           "At least four complete observations are required."),
+      need(sd(x) > 0 && sd(y) > 0,
+           "Both variables must have nonzero variability.")
+    )
+    
+    list(
+      n = length(x),
+      test = cor.test(x, y, method = "pearson")
+    )
+  })
+  
+  output$correlation_results <- renderTable({
+    
+    result <- correlation_test()
+    test <- result$test
+    
+    data.frame(
+      N = result$n,
+      Pearson_r = round(unname(test$estimate), 3),
+      P_value = format.pval(test$p.value, digits = 3, eps = 0.001),
+      CI_Lower = round(test$conf.int[1], 3),
+      CI_Upper = round(test$conf.int[2], 3)
+    )
+    
+  }, digits = 3, rownames = FALSE)
+  
+  output$correlation_interpretation <- renderText({
+    
+    result <- correlation_test()
+    r <- unname(result$test$estimate)
+    
+    direction <- if (r > 0) {
+      "positive"
+    } else if (r < 0) {
+      "negative"
+    } else {
+      "zero"
+    }
+    
+    paste0(
+      "Pearson's r = ", round(r, 3),
+      " indicates a ", direction,
+      " linear correlation. ",
+      "Results are based on all complete observations ",
+      "within the selected age range, regardless of ",
+      "plot grouping. Correlation does not imply causation."
+    )
   })
 }
 
