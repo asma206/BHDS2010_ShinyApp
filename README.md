@@ -14,8 +14,9 @@ Install the required R packages before running either script:
 
 ```r
 install.packages(c(
-  "tidyverse", "bslib", "Hmisc", "lubridate", 
-  "visdat", "shiny", "janitor", "forcats", "scales"
+  "tidyverse", "bslib", "lubridate",
+  "visdat", "shiny", "janitor", "forcats",
+  "scales", "DT", "plotly", "thematic"
 ))
 ```
 
@@ -113,16 +114,65 @@ The EDA section generates six visualizations and summary statistics:
 
 ---
 
-## Step 4: Shiny App Structure & Collaboration To-Do List
-The bottom section of the script builds a `bslib::page_sidebar()` UI layout:
-* **Sidebar Controls (Completed):**
-  * `var_x` & `var_y`: `varSelectInput()` dropdowns to choose numeric explanatory and response variables.
-  * `age`: `sliderInput()` filtering patient ages between 29 and 77.
-  * `vars`: `selectizeInput()` allowing users to select up to 2 categorical variables for stratification.
-* **Main Panel (`navset_card_underline`):** Contains three navigation tabs (`Panel One`, `Panel Two`, `Pannel Three`).
+## Step 4: Shiny App Structure
 
-### Next Steps for Partner Hand-Off
-* **Implement `server()` logic:** Add a reactive dataset filtered by `input$age` and build `renderPlot()` outputs inside `server()`.
-* **Update UI `plotOutput()` IDs:** Replace placeholder IDs (`"bill_depth"`, `"body_mass"`) and populate the empty `card()` containers in `Panel One` to match the server outputs.
-* **Minor Cleanup:** Update the second boxplot subtitle (`"black diamonds"`) to match `stat_summary(..., color = "red")`.
+The Shiny app includes three main tabs and a global age filter ranging from 29 to 77 years. The plots, tables, and statistical results update automatically when the selected age range changes.
 
+### Overview & Data
+- Heart disease severity by sex.
+- Fasting blood sugar by heart disease status.
+- Searchable and sortable patient data table.
+- Descriptive statistics, including N, mean, SD, median, and IQR.
+- CSV downloads for filtered patient data and descriptive statistics.
+
+### Cholesterol Analysis
+- Comparison of cholesterol levels by heart disease status or severity.
+- Boxplots with individual observations.
+- Density plots showing cholesterol distributions.
+
+### Bivariate Explorer
+- Selection of two numerical variables for interactive scatterplots.
+- Grouping and faceting by categorical variables.
+- Optional linear trend lines.
+- Pearson correlation analysis, including sample size, correlation coefficient, p-value, and 95% confidence interval.
+
+The correlation results are calculated using all complete observations within the selected age range, regardless of plot grouping.
+---
+
+## Step 5: Running the Shiny App
+
+1. Clone or download this GitHub repository.
+2. Open the project in RStudio.
+3. Install the required R packages listed above.
+4. Make sure `heart_disease_cleveland_labeled.csv` is in the project directory.
+5. Open `App.R` and click **Run App**.
+
+Alternatively, run the following command in the R console:
+
+```r
+shiny::runApp("App.R")
+```
+
+The labeled dataset is already included in the repository, so users do not need to repeat the data acquisition step unless they want to recreate the dataset.
+---
+
+## Contributors
+
+This project was developed as part of BHDS 2010 – Statistical Programming for Health Data Science at Brown University, Fall 2026.
+
+- **Wilex Roger:** Data preparation, exploratory data analysis, user interface, and clinical visualizations.
+- **Asma Salamah:** Descriptive statistics, Pearson correlation analysis, scatterplot layout improvements, and CSV download features.
+
+## Project Links
+
+- [GitHub Repository](https://github.com/asma206/BHDS2010_ShinyApp)
+- [Current Hosted Application](https://wilex-roger-heart-disease-clinical-exploration.share.connect.posit.cloud/)
+
+## References
+
+- [UCI Machine Learning Repository – Heart Disease Dataset](https://doi.org/10.24432/C52P4X)
+- [Posit – Shiny for R](https://shiny.posit.co/r/)
+
+## Limitations
+
+The application is intended for exploratory analysis and educational purposes, not for clinical diagnosis. The analysis is based on 297 complete patient records from a historical dataset. Correlation results describe associations and do not establish causation.
