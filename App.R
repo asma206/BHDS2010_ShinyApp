@@ -323,13 +323,8 @@ ui <- page_sidebar(
   # Author attribution pushed to the bottom of the sidebar
   div(
     class = "mt-auto pt-3 border-top small text-muted",
-    "Created by ",
-    tags$a(
-      "Willex Roger-Biostatistician",
-      href = "https://wilexroger.com",
-      target = "_blank",
-      rel = "noopener noreferrer"
-    )),
+    "Created by Wilex & Asma"
+  ),
   
   # Global Dark Mode Toggle
   div(
@@ -858,3 +853,5 @@ server <- function(input, output, session) {
 }
 
 shinyApp(ui, server)
+
+
