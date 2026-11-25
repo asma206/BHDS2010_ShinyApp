@@ -166,7 +166,7 @@ This project was developed as part of BHDS 2010 – Statistical Programming for 
 ## Project Links
 
 - [GitHub Repository](https://github.com/asma206/BHDS2010_ShinyApp)
-- [Current Hosted Application](https://wilex-roger-heart-disease-clinical-exploration.share.connect.posit.cloud/)
+- [Current Hosted Application](https://wilex-roger.shinyapps.io/Heart/)
 
 ## References
 
