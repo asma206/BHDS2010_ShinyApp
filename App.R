@@ -372,13 +372,28 @@ ui <- page_sidebar(
           ),
           card(
             full_screen = TRUE,
-            card_header("Filtered Patient Dataset"),
-            DTOutput("my_table"),
+            card_header(
+              "Filtered Patient Dataset",
+              downloadButton(
+                "download_filtered_data",
+                "Download CSV",
+                class = "btn-sm"
+              )
+            ),
+           
+DTOutput("my_table"),
             card_footer("Source: UCI Cleveland Heart Disease Dataset (n = 297 complete cases)")
           ),
           card(
             full_screen = TRUE,
-            card_header("Descriptive Statistics"),
+            card_header(
+              "Descriptive Statistics",
+              downloadButton(
+                "download_summary_stats",
+                "Download Statistics (CSV)",
+                class = "btn-sm"
+              )
+            ),
             tableOutput("descriptive_stats"),
             card_footer("Statistics update based on the selected age range.")
           )
@@ -521,7 +536,7 @@ server <- function(input, output, session) {
     )
   })
   # Descriptive Statistics
-  output$descriptive_stats <- renderTable({
+  summary_stats <- reactive({
     
     df <- filtered_heart()
     req(nrow(df) > 0)
@@ -549,6 +564,11 @@ server <- function(input, output, session) {
       IQR = sapply(df[variables], IQR, na.rm = TRUE)
     )
     
+  })
+  
+  # Display descriptive statistics
+  output$descriptive_stats <- renderTable({
+    summary_stats()
   }, digits = 2, rownames = FALSE)
   
   
@@ -809,6 +829,32 @@ server <- function(input, output, session) {
       "plot grouping. Correlation does not imply causation."
     )
   })
+  # Download filtered patient data
+  output$download_filtered_data <- downloadHandler(
+    filename = function() {
+      paste0("filtered_heart_data_", Sys.Date(), ".csv")
+    },
+    content = function(file) {
+      write.csv(
+        filtered_heart(),
+        file,
+        row.names = FALSE
+      )
+    }
+  )
+  # Download descriptive statistics
+  output$download_summary_stats <- downloadHandler(
+    filename = function() {
+      paste0("summary_statistics_", Sys.Date(), ".csv")
+    },
+    content = function(file) {
+      write.csv(
+        summary_stats(),
+        file,
+        row.names = FALSE
+      )
+    }
+  )
 }
 
 shinyApp(ui, server)
