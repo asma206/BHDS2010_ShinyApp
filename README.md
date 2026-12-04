@@ -16,7 +16,8 @@ Install the required R packages before running either script:
 install.packages(c(
   "tidyverse", "bslib", "lubridate",
   "visdat", "shiny", "janitor", "forcats",
-  "scales", "DT", "plotly", "thematic"
+  "scales", "DT", "plotly", "thematic",
+  "rmarkdown", "knitr", "showtext"
 ))
 ```
 
@@ -176,3 +177,16 @@ This project was developed as part of BHDS 2010 – Statistical Programming for 
 ## Limitations
 
 The application is intended for exploratory analysis and educational purposes, not for clinical diagnosis. The analysis is based on 297 complete patient records from a historical dataset. Correlation results describe associations and do not establish causation.
+## Dynamic HTML Report
+
+The application allows users to download a personalized HTML report based on their selected age range and clinical variables.
+
+The report includes:
+
+- Selected age range and sample size.
+- Descriptive statistics for key clinical variables.
+- Scatterplot based on the selected variables.
+- Pearson correlation results, p-value, and 95% confidence interval.
+- Study limitations and data source.
+
+The report is generated dynamically using R Markdown, parameterized reports, and Shiny's downloadHandler function.

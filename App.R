@@ -315,7 +315,13 @@ ui <- page_sidebar(
       step = 1
     ),
     hr(),
-    helpText("Adjusting the age range updates all charts and tables across every tab.")
+    helpText("Adjusting the age range updates all charts and tables across every tab."),
+    hr(),
+    downloadButton(
+      "download_report",
+      "Download Report (HTML)",
+      class = "btn-success"
+    )
   ),
   
   hr(),
@@ -693,7 +699,7 @@ server <- function(input, output, session) {
   })
   
   # 6. TAB 3: Dynamic Bivariate Explorer
-  output$explore_plot <- renderPlotly({
+  bivariate_plot <- reactive({
     df <- filtered_heart()
     req(nrow(df) > 0, input$var_x, input$var_y, input$var_x != input$var_y)
     
@@ -735,6 +741,18 @@ server <- function(input, output, session) {
         x = clean_label(x_name),
         y = clean_label(y_name)
       ) 
+    
+    p
+  })
+  
+  # Display the interactive bivariate plot
+  output$explore_plot <- renderPlotly({
+    p <- bivariate_plot()
+    cats <- input$vars
+    
+    clean_label <- function(x) {
+      stringr::str_to_title(gsub("_", " ", x))
+    }
     
     ggplotly(p) %>%
       layout(
@@ -825,6 +843,63 @@ server <- function(input, output, session) {
     )
   })
   # Download filtered patient data
+  # Download dynamic R Markdown report
+  output$download_report <- downloadHandler(
+    filename = function() {
+      paste0("Heart_Disease_Report_", Sys.Date(), ".html")
+    },
+    content = function(file) {
+      
+      # Create a temporary copy of the report
+      report_dir <- tempfile("heart_report_")
+      dir.create(report_dir)
+      
+      on.exit(
+        unlink(report_dir, recursive = TRUE),
+        add = TRUE
+      )
+      
+      temp_report <- file.path(report_dir, "report.Rmd")
+      
+      file.copy("report.Rmd", temp_report, overwrite = TRUE)
+      
+      # Get Pearson correlation results
+      result <- correlation_test()
+      test <- result$test
+      
+      correlation_table <- data.frame(
+        N = result$n,
+        Pearson_r = round(unname(test$estimate), 3),
+        P_value = format.pval(
+          test$p.value, digits = 3, eps = 0.001
+        ),
+        CI_Lower = round(test$conf.int[1], 3),
+        CI_Upper = round(test$conf.int[2], 3)
+      )
+      
+      # Pass reactive results to R Markdown
+      params <- list(
+        age_range = input$age,
+        sample_size = nrow(filtered_heart()),
+        summary_table = summary_stats(),
+        x_variable = as.character(input$var_x),
+        y_variable = as.character(input$var_y),
+        correlation_table = correlation_table,
+        scatter_plot = bivariate_plot()
+      )
+      
+      # Generate the downloadable report
+      rmarkdown::render(
+        input = temp_report,
+        output_file = file,
+        output_format = "html_document",
+        params = params,
+        envir = new.env(parent = globalenv()),
+        quiet = TRUE
+      )
+    },
+    contentType = "text/html"
+  )
   output$download_filtered_data <- downloadHandler(
     filename = function() {
       paste0("filtered_heart_data_", Sys.Date(), ".csv")

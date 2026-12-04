@@ -1,0 +1,61 @@
+---
+title: "Heart Disease Clinical Analysis Report"
+author: "Wilex Roger and Asma Salamah"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    self_contained: true
+params:
+  age_range: NA
+  sample_size: NA
+  summary_table: NA
+  x_variable: NA
+  y_variable: NA
+  correlation_table: NA
+  scatter_plot: NA
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.showtext = TRUE)
+```
+# Introduction
+
+This report summarizes the clinical characteristics of patients in the Cleveland Heart Disease dataset based on the user's selections in the Shiny application.
+
+# Selected Population
+
+- Selected age range: `r paste(params$age_range, collapse = " - ")` years
+- Sample size: `r params$sample_size` patients
+
+# Descriptive Statistics
+
+```{r descriptive-statistics, echo=FALSE}
+knitr::kable(params$summary_table,
+             digits = 2,
+             row.names = FALSE)
+```
+
+# Bivariate Analysis
+
+- X variable: `r params$x_variable`
+- Y variable: `r params$y_variable`
+
+```{r scatterplot, echo=FALSE, fig.width=8, fig.height=5, fig.showtext=TRUE}
+print(params$scatter_plot)
+```
+
+# Pearson Correlation Analysis
+
+```{r correlation-results, echo=FALSE}
+knitr::kable(params$correlation_table)
+```
+
+# Limitations
+
+The analysis is based on a relatively small historical dataset. Missing observations were excluded. Correlation does not imply causation, and the results should not be used for clinical diagnosis.
+
+# Data Source
+
+UCI Machine Learning Repository: Heart Disease Dataset.
+
+https://doi.org/10.24432/C52P4X
